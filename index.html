@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#101310" />
+    <title>EcoMonitor IoT | IFPA Bragança</title>
+    <script>
+      try {
+        var saved = localStorage.getItem("eco_theme");
+        document.documentElement.dataset.theme =
+          saved === "light" || saved === "dark"
+            ? saved
+            : matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark";
+      } catch (e) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    </script>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="https://unpkg.com/mqtt@5/dist/mqtt.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#inicio"
+        ><img src="assets/logo0.webp" alt="Selo Informática 2025" />
+        <div>
+          <b>Eco<span>Monitor</span> IoT</b
+          ><small>MONITORAMENTO AMBIENTAL</small>
+        </div></a
+      >
+      <div class="header-tools">
+        <button
+          id="themeToggle"
+          class="theme-toggle"
+          type="button"
+          aria-label="Alternar tema"
+          aria-pressed="false"
+        >
+          <svg
+            class="theme-sun"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+            /></svg
+          ><svg
+            class="theme-moon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M20.8 14.4A9 9 0 0 1 9.6 3.2 9 9 0 1 0 20.8 14.4Z" /></svg
+          ><span id="themeLabel">Tema claro</span>
+        </button>
+        <div class="institution">
+          <img src="assets/logo1.webp" alt="IFPA" /><small
+            >Campus Bragança</small
+          >
+        </div>
+      </div>
+    </header>
+    <nav aria-label="Navegação principal">
+      <a href="#inicio">⌂ <span>Início</span></a
+      ><a href="#dados">◉ <span>Dados</span></a
+      ><a href="#historico">▥ <span>Histórico</span></a
+      ><a href="#equipe">◎ <span>Equipe</span></a
+      ><a href="#config">⚙ <span>Configurações</span></a>
+    </nav>
+    <main>
+      <section id="inicio" class="page">
+        <div class="heading">
+          <div>
+            <p class="eyebrow">ESTAÇÃO 01 / IFPA BRAGANÇA</p>
+            <h1>O ambiente, <em>em tempo real.</em></h1>
+            <p>Acompanhe as condições ambientais da nossa estação IoT.</p>
+          </div>
+          <button class="secondary" id="mode">Usar dados reais</button>
+        </div>
+        <div class="statusbar">
+          <span id="device" class="status" role="status">Demonstração</span
+          ><span id="brokerStatus">Broker desconectado</span
+          ><span id="updated">Aguardando leitura</span>
+        </div>
+        <div
+          class="connection-alert"
+          id="connectionAlert"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <div>
+            <strong id="connectionTitle"></strong>
+            <p id="connectionDetail"></p>
+          </div>
+          <a href="#config">Ver conexão →</a>
+        </div>
+        <div class="metrics" id="homeMetrics"></div>
+        <div class="split">
+          <article class="panel">
+            <div class="panelhead">
+              <div>
+                <p class="eyebrow">TELEMETRIA</p>
+                <h2>Evolução das leituras</h2>
+              </div>
+              <label class="selectlabel"
+                >Indicador<select id="metricSelect">
+                  <option value="temperatura">Temperatura</option>
+                  <option value="umidade">Umidade</option>
+                  <option value="indiceUV">UV simulado</option>
+                  <option value="gas">Gás relativo</option>
+                </select></label
+              >
+            </div>
+            <div id="chart" class="chart"></div>
+            <p class="muted" id="chartInfo"></p>
+          </article>
+          <article class="panel overview">
+            <p class="eyebrow">ESTADO DA ESTAÇÃO</p>
+            <h2 id="summary">Monitoramento</h2>
+            <div class="radar" aria-hidden="true">
+              <i></i><i></i><i></i><b>IoT</b>
+            </div>
+            <p id="summaryText">Dados de demonstração.</p>
+            <a href="#dados">Explorar sensores →</a>
+          </article>
+        </div>
+        <section
+          class="carousel panel"
+          aria-label="Destaques do projeto"
+          id="carousel"
+        >
+          <div class="slides">
+            <article class="slide slide-photo active">
+              <div>
+                <p class="eyebrow">NOSSA EQUIPE</p>
+                <h2>Tecnologia que conecta pessoas e ambiente.</h2>
+                <p>Informática 2025 · IFPA Campus Bragança</p>
+                <a href="#equipe">Conheça o projeto →</a>
+              </div>
+              <img
+                src="assets/equipe.webp"
+                alt="Foto da equipe no laboratório"
+              />
+            </article>
+            <article class="slide">
+              <div>
+                <p class="eyebrow">MONITORAMENTO</p>
+                <h2>Quatro indicadores, uma estação.</h2>
+                <p>Temperatura, umidade, UV simulado e sinal de gás.</p>
+                <a href="#dados">Ver sensores →</a>
+              </div>
+              <img
+                src="assets/sensores.svg"
+                alt="Ilustração dos quatro indicadores"
+              />
+            </article>
+            <article class="slide slide-hardware">
+              <div>
+                <p class="eyebrow">TECNOLOGIA</p>
+                <h2>ESP32-S3 conectado.</h2>
+                <p>Do sensor ao navegador, via MQTT.</p>
+                <a href="#config">Configurar conexão →</a>
+              </div>
+              <img
+                src="assets/esp32-real-cutout.png"
+                alt="Foto real de uma placa ESP32-S3 utilizada no projeto"
+              />
+            </article>
+            <article class="slide slide-institution">
+              <div>
+                <p class="eyebrow">PROJETO INTEGRADOR</p>
+                <h2>EcoMonitor IoT.</h2>
+                <p>Eletrônica, programação e educação ambiental.</p>
+                <a href="#equipe">Sobre o projeto →</a>
+              </div>
+              <img src="assets/logo1.webp" alt="Símbolo institucional IFPA" />
+            </article>
+          </div>
+          <div class="carouselControls">
+            <button id="prev" aria-label="Anterior">←</button>
+            <div id="dots"></div>
+            <button id="next" aria-label="Próximo">→</button>
+          </div>
+        </section>
+        <div class="quick">
+          <a href="#dados">Painel ambiental →</a
+          ><a href="#historico">Histórico →</a
+          ><a href="#config">Configurações →</a
+          ><a href="#equipe">Sobre o projeto →</a>
+        </div>
+      </section>
+      <section id="dados" class="page" hidden>
+        <p class="eyebrow">INSTRUMENTAÇÃO</p>
+        <h1>Painel ambiental</h1>
+        <p>
+          Leituras, componentes e detalhes dos sensores utilizados na maquete.
+        </p>
+        <div id="detailMetrics" class="metrics"></div>
+        <article class="panel">
+          <h2>Como medimos</h2>
+          <p>
+            DHT11 — GPIO 4: temperatura e umidade. LDR — GPIO 1: luminosidade
+            convertida em UV simulado. MQ-2 — GPIO 2: sinal relativo de gás.
+            ESP32-S3 e LCD I2C — GPIOs 8 e 9.
+          </p>
+          <p id="raw">Valor bruto do gás: —</p>
+          <p class="notice">
+            O LDR não mede UV real. O MQ-2 não mede concentração percentual real
+            sem calibração. Este protótipo educativo não substitui detectores
+            certificados.
+          </p>
+          <a href="#config">Editar leituras demonstrativas →</a>
+        </article>
+        <section class="sensor-showcase">
+          <div class="panelhead">
+            <div>
+              <p class="eyebrow">SENSORES UTILIZADOS</p>
+              <h2>Conheça os componentes da estação</h2>
+            </div>
+          </div>
+          <div class="sensor-grid">
+            <article class="panel sensor-card">
+              <div class="sensor-media">
+                <img
+                  src="assets/sensor-dht11.webp"
+                  alt="Sensor DHT11 utilizado para temperatura e umidade"
+                />
+              </div>
+              <div class="sensor-body">
+                <span class="sensor-tag">Temperatura e Umidade</span>
+                <h3>DHT11</h3>
+                <p>
+                  Sensor digital responsável por medir a temperatura ambiente e
+                  a umidade relativa do ar. No projeto, ele envia duas leituras
+                  importantes para o ESP32-S3.
+                </p>
+                <ul class="sensor-list">
+                  <li><strong>Função:</strong> medir temperatura e umidade</li>
+                  <li><strong>Conexão:</strong> GPIO 4</li>
+                  <li><strong>Saída:</strong> digital</li>
+                </ul>
+              </div>
+            </article>
+            <article class="panel sensor-card">
+              <div class="sensor-media">
+                <img
+                  src="assets/sensor-ldr.webp"
+                  alt="Sensor LDR utilizado para luminosidade"
+                />
+              </div>
+              <div class="sensor-body">
+                <span class="sensor-tag">Luminosidade / UV Simulado</span>
+                <h3>LDR</h3>
+                <p>
+                  O LDR é um resistor dependente de luz. Quanto maior a
+                  iluminação, maior a variação da leitura analógica. No site,
+                  esse valor é convertido em um índice UV simulado.
+                </p>
+                <ul class="sensor-list">
+                  <li>
+                    <strong>Função:</strong> perceber a intensidade luminosa
+                  </li>
+                  <li><strong>Conexão:</strong> GPIO 1</li>
+                  <li><strong>Saída:</strong> analógica</li>
+                </ul>
+              </div>
+            </article>
+            <article class="panel sensor-card">
+              <div class="sensor-media">
+                <img
+                  src="assets/sensor-mq2.webp"
+                  alt="Sensor MQ-2 utilizado para detecção de gás e fumaça"
+                />
+              </div>
+              <div class="sensor-body">
+                <span class="sensor-tag">Gás e Fumaça</span>
+                <h3>MQ-2</h3>
+                <p>
+                  Sensor analógico usado para detectar a presença relativa de
+                  gases inflamáveis e fumaça. Na maquete, ele fornece um nível
+                  percentual aproximado para fins educativos.
+                </p>
+                <ul class="sensor-list">
+                  <li><strong>Função:</strong> detectar gás/fumaça</li>
+                  <li><strong>Conexão:</strong> GPIO 2</li>
+                  <li>
+                    <strong>Saída:</strong> analógica com divisor de tensão
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </section>
+      </section>
+      <section id="historico" class="page" hidden>
+        <p class="eyebrow">REGISTROS LOCAIS</p>
+        <h1>Histórico</h1>
+        <p>Até 150 registros neste navegador, separados por origem.</p>
+        <article class="panel">
+          <div class="panelhead">
+            <h2>Leituras recentes</h2>
+            <div class="actions">
+              <select id="filter" aria-label="Filtrar origem">
+                <option value="all">Todas as origens</option>
+                <option value="mqtt">MQTT</option>
+                <option value="manual">Manual</option>
+                <option value="sim">Simulação</option></select
+              ><button id="export" class="secondary">CSV</button
+              ><button id="clear" class="secondary">Limpar</button>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Horário</th>
+                  <th>Origem</th>
+                  <th>Temp. °C</th>
+                  <th>Umid. %</th>
+                  <th>UV sim.</th>
+                  <th>Gás %</th>
+                </tr>
+              </thead>
+              <tbody id="history"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+      <section id="config" class="page" hidden>
+        <p class="eyebrow">PREFERÊNCIAS</p>
+        <h1>Configurações</h1>
+        <div class="split">
+          <article class="panel">
+            <h2>Modo demonstração</h2>
+            <p>Valores locais, sem alterar os sensores físicos.</p>
+            <form id="manualForm">
+              <div class="fields">
+                <label
+                  >Temperatura (°C)<input
+                    id="temperatura"
+                    type="number"
+                    step="0.1"
+                    required /></label
+                ><label
+                  >Umidade (%)<input
+                    id="umidade"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    required /></label
+                ><label
+                  >UV simulado<input
+                    id="indiceUV"
+                    type="number"
+                    min="0"
+                    max="11"
+                    step="0.1"
+                    required /></label
+                ><label
+                  >Gás relativo (%)<input
+                    id="gas"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.1"
+                    required /></label
+                ><label
+                  >Gás bruto (opcional)<input
+                    id="gasRaw"
+                    type="number"
+                    min="0"
+                    step="1"
+                /></label>
+              </div>
+              <div class="actions">
+                <button>Salvar leituras</button
+                ><button type="button" class="secondary" id="defaults">
+                  Restaurar exemplo</button
+                ><button type="button" class="secondary" id="simulate">
+                  Simulação automática
+                </button>
+              </div>
+            </form>
+          </article>
+          <article class="panel">
+            <h2>Comunicação MQTT</h2>
+            <p>Configure o mesmo tópico usado no firmware.</p>
+            <form id="mqttForm">
+              <label
+                >Broker WebSocket<input
+                  id="mqttBroker"
+                  type="url"
+                  required /></label
+              ><label
+                >Tópico de telemetria<input id="mqttTopic" required /></label
+              ><label
+                >Tópico de status (opcional)<input id="mqttStatus"
+              /></label>
+              <div class="fields">
+                <label>Usuário<input id="mqttUser" autocomplete="off" /></label
+                ><label
+                  >Senha<input
+                    id="mqttPass"
+                    type="password"
+                    autocomplete="new-password"
+                /></label>
+              </div>
+              <div class="actions">
+                <button>Conectar ao broker</button
+                ><button type="button" class="secondary" id="disconnect">
+                  Desconectar
+                </button>
+              </div>
+            </form>
+            <div
+              class="connection-alert waiting"
+              id="mqttConnectionAlert"
+              role="status"
+              aria-live="polite"
+            >
+              <div>
+                <strong id="mqttConnectionTitle"></strong>
+                <p id="mqttConnectionDetail"></p>
+              </div>
+            </div>
+            <p role="status" id="mqttMessage">Sem conexão.</p>
+            <p class="notice">
+              GitHub Pages requer WSS. A senha não é persistida. Broker público:
+              somente demonstração.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="equipe" class="page" hidden>
+        <p class="eyebrow">PROJETO INTEGRADOR</p>
+        <h1>Sobre o EcoMonitor</h1>
+        <article class="panel team">
+          <div class="team-visual">
+            <img
+              src="assets/equipe.webp"
+              alt="Integrantes da equipe EcoMonitor no laboratório"
+            />
+          </div>
+          <div>
+            <h2>Nossa equipe</h2>
+            <p>Informática 2025 · IFPA Campus Bragança</p>
+            <p>
+              Estação de monitoramento ambiental de baixo custo desenvolvida
+              como prática integradora, aplicando eletrônica, programação e
+              leitura de sinais.
+            </p>
+            <h3>Autores do projeto</h3>
+            <div class="authors">
+              <span>Mateus Eduardo</span><span>João Paulo</span
+              ><span>Iury Luis</span><span>Alvaro Carneiro</span
+              ><span>Alisson César</span><span>Marcus Vinicius</span>
+            </div>
+          </div>
+        </article>
+        <article class="panel">
+          <h2>Do ambiente à internet</h2>
+          <p>DHT11 + LDR + MQ-2 → ESP32-S3 → LCD e broker MQTT → painel web.</p>
+          <p class="notice">Medições aproximadas, para fins educativos.</p>
+        </article>
+      </section>
+    </main>
+    <footer>EcoMonitor IoT · Informática 2025 · IFPA Campus Bragança</footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
